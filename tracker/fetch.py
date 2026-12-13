@@ -1,5 +1,6 @@
 """Ambil halaman: requests biasa, atau Playwright (browser headless) untuk situs JavaScript."""
 import atexit
+import re
 import time
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -45,13 +46,17 @@ def _throttle(delay: float) -> None:
     _last_request = time.time()
 
 
+_CHALLENGE_TITLE = re.compile(r"<title>\s*(?:just a moment|attention required|performing security verification)", re.I)
+
+
 def _looks_like_challenge(status: int, html: str) -> bool:
-    head = html[:6000].lower()
-    marker = any(
-        m in head
-        for m in ("just a moment", "cf-chl", "cf-browser-verification", "attention required")
-    )
-    return status in (403, 429, 503) or (marker and len(html) < 30000)
+    """Halaman tantangan Cloudflare. Dikenali dari <title> (bukan ukuran: halaman
+    tantangan bisa >40KB, dan probe membuktikannya di comix.li)."""
+    head = html[:8000].lower()
+    if _CHALLENGE_TITLE.search(head):
+        return True
+    marker = any(m in head for m in ("cf-chl", "cf-browser-verification", "performing security verification"))
+    return status in (403, 429, 503) or (marker and len(html) < 60000)
 
 
 def fetch_static(url: str, delay: float = 1.5, timeout: int = 30, retries: int = 2) -> Page:
@@ -116,6 +121,12 @@ def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45, wait_selecto
             page.wait_for_load_state("networkidle", timeout=15000)
         except Exception:
             pass
+        # Cloudflare: "Verification successful. Waiting for ..." -> tunggu sampai halaman asli muncul
+        for _ in range(20):
+            title = (page.title() or "").lower()
+            if not re.match(r"\s*(just a moment|attention required|performing security)", title):
+                break
+            page.wait_for_timeout(1500)
         if wait_selector:  # tunggu sampai daftar chapter benar-benar muncul (dimuat via JS)
             try:
                 page.wait_for_selector(wait_selector, timeout=25000)

@@ -102,3 +102,80 @@ def test_bad_site_name_does_not_kill_other_watchers(monkeypatch):
     st = {"notified": {}, "failures": {}}
     sent = core.run(cfg, st, lambda m: None)
     assert len(sent) == 1 and "131" in sent[0]
+
+
+# --- regresi dari hasil probe -------------------------------------------------
+def test_paywall_text_beats_image_count():
+    """qimanga chapter terkunci: 9 gambar rekomendasi + 'Premium Chapter' -> harus locked."""
+    from tracker.fetch import Page
+    from tracker.verify import _judge
+
+    imgs = "".join(f'<img src="https://x.com/a/{i}.webp">' for i in range(9))
+    page = Page(f"<html><body>{imgs}<p>Premium Chapter</p></body></html>", 200, "https://x.com/c/137")
+    assert _judge(page, "https://x.com/c/137", 3).status == "locked"
+
+
+def test_cloudflare_interstitial_detected_even_when_large():
+    from tracker.fetch import _looks_like_challenge
+
+    html = "<html><head><title>Just a moment...</title></head><body>" + "x" * 45000 + "</body></html>"
+    assert _looks_like_challenge(200, html)
+    assert not _looks_like_challenge(200, "<html><head><title>Comic</title></head><body>ok</body></html>")
+
+
+def test_qimanga_flame_icon_means_locked():
+    from tracker.adapters import qimanga
+
+    html = (
+        '<a href="/series/x/chapter-131"><span>Chapter 131</span><app-flame-icon></app-flame-icon> 50</a>'
+        '<a href="/series/x/chapter-130"><span>Chapter 130</span> 4d ago</a>'
+    )
+    res = {c.number: c.locked for c in qimanga(html, "https://q.com")}
+    assert res == {131.0: True, 130.0: False}
+
+
+# --- skenario utama: ikiru 11, situs lain 12 ------------------------------------
+def _scenario(monkeypatch, watch_chapters, verdict):
+    from tracker import core
+    from tracker.models import Chapter, Verdict
+
+    def fake_get(item, settings):
+        if item.get("site") == "ikiru":
+            return [Chapter(11, "https://ikiru/11")]
+        return watch_chapters
+
+    monkeypatch.setattr(core, "get_chapters", fake_get)
+    monkeypatch.setattr(core, "verify_chapter", lambda *a, **k: Verdict(verdict, 10, "t"))
+    cfg = {"comics": [{"title": "T", "current": {"site": "ikiru", "url": "u"},
+                       "watch": [{"site": "madarascans", "url": "w"}]}]}
+    msgs, st = [], {"failures": {}, "notified": {}}
+    core.run(cfg, st, msgs.append)
+    return msgs, st
+
+
+def test_notify_when_next_chapter_free(monkeypatch):
+    from tracker.models import Chapter
+    msgs, st = _scenario(monkeypatch, [Chapter(12, "https://w/12"), Chapter(11, "https://w/11")], "ok")
+    assert len(msgs) == 1 and "Chapter 12" in msgs[0]
+    assert st["notified"]["T||madarascans"] == 12
+
+
+def test_no_notify_when_next_chapter_locked(monkeypatch):
+    from tracker.models import Chapter
+    msgs, _ = _scenario(monkeypatch, [Chapter(12, None, True), Chapter(11, "https://w/11")], "ok")
+    assert msgs == []
+
+
+def test_no_notify_when_page_verifies_locked(monkeypatch):
+    from tracker.models import Chapter
+    msgs, _ = _scenario(monkeypatch, [Chapter(12, "https://w/12")], "locked")
+    assert msgs == []
+
+
+def test_no_duplicate_notification(monkeypatch):
+    from tracker import core
+    from tracker.models import Chapter
+    msgs, st = _scenario(monkeypatch, [Chapter(12, "https://w/12")], "ok")
+    core.run({"comics": [{"title": "T", "current": {"site": "ikiru", "url": "u"},
+                          "watch": [{"site": "madarascans", "url": "w"}]}]}, st, msgs.append)
+    assert len(msgs) == 1

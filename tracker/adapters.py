@@ -108,7 +108,7 @@ def qimanga(html: str, base: str, series_url: str = "") -> list[Chapter]:
         text = a.get_text(" ", strip=True)
         t = _QI_TRAILING.search(text)
         price = int(t.group(1)) if t else 0
-        locked = looks_locked(a) or price >= QI_PRICE_MIN
+        locked = looks_locked(a) or price >= QI_PRICE_MIN or a.find("app-flame-icon") is not None
         out.append(
             Chapter(float(m.group(1)), urljoin(base, a["href"]), locked, f"harga {price}" if price >= QI_PRICE_MIN else "")
         )

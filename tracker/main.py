@@ -29,9 +29,11 @@ def main(argv=None) -> int:
 
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8")) or {}
     st = state_mod.load(args.state)
-    core.run(config, st, notifier.send, dry_run=args.dry_run, only=args.only)
-    if not args.dry_run:
-        state_mod.save(args.state, st)
+    try:
+        core.run(config, st, notifier.send, dry_run=args.dry_run, only=args.only)
+    finally:  # simpan state walau ada error di tengah, supaya notif yang sudah terkirim tidak dobel
+        if not args.dry_run:
+            state_mod.save(args.state, st)
     return 0
 
 

@@ -62,12 +62,20 @@ def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | No
     settings = {**DEFAULTS, **(config.get("settings") or {})}
     sent: list[str] = []
 
-    def send(msg: str) -> None:
-        sent.append(msg)
+    def send(msg: str) -> bool:
+        """True kalau terkirim. Gagal kirim Telegram tidak boleh menghentikan komik lain
+        (dan state tidak dicatat, jadi dicoba lagi jam berikutnya)."""
         if dry_run:
+            sent.append(msg)
             print(f"  [dry-run] {msg}")
-        else:
+            return True
+        try:
             notify(msg)
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! gagal kirim Telegram: {e}")
+            return False
+        sent.append(msg)
+        return True
 
     for comic in config.get("comics") or []:
         title = comic["title"]
@@ -137,8 +145,7 @@ def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | No
                     f"{esc(cand.url)}\n"
                     f"(kamu di chapter {fmt_number(current)} — {esc(cur_name)}){warn}"
                 )
-                send(msg)
-                if not dry_run:
+                if send(msg) and not dry_run:
                     state["notified"][key] = cand.number
                 break
     return sent

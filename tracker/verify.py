@@ -62,14 +62,16 @@ def _judge(page: Page, orig_url: str, min_images: int) -> Verdict:
     sample = tuple(imgs[:4])
     hint_m = PAYWALL_RE.search(visible_text(page.html))
     hint = hint_m.group(0) if hint_m else ""
+    # Teks paywall menang atas jumlah gambar: halaman terkunci sering masih memuat
+    # gambar lain (rekomendasi/thumbnail). Terbukti di qimanga chapter 137 (9 gambar + "Premium Chapter").
+    if hint:
+        return Verdict("locked", n, f"teks paywall: '{hint}'", sample, hint)
     if n >= min_images:
         return Verdict("ok", n, f"{n} gambar terdeteksi", sample, hint)
     if LOGIN_PATH_RE.search(urlparse(page.final_url).path) and not LOGIN_PATH_RE.search(
         urlparse(orig_url).path
     ):
         return Verdict("locked", n, "di-redirect ke halaman login", sample, hint)
-    if hint:
-        return Verdict("locked", n, f"teks paywall: '{hint}'", sample, hint)
     return Verdict("inconclusive", n, f"hanya {n} gambar terdeteksi", sample, hint)
 
 
