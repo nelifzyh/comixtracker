@@ -52,11 +52,15 @@ _CHALLENGE_TITLE = re.compile(r"<title>\s*(?:just a moment|attention required|pe
 def _looks_like_challenge(status: int, html: str) -> bool:
     """Halaman tantangan Cloudflare. Dikenali dari <title> (bukan ukuran: halaman
     tantangan bisa >40KB, dan probe membuktikannya di comix.li)."""
+    return status in (403, 429, 503) or _challenge_html(html)
+
+
+def _challenge_html(html: str) -> bool:
     head = html[:8000].lower()
     if _CHALLENGE_TITLE.search(head):
         return True
     marker = any(m in head for m in ("cf-chl", "cf-browser-verification", "performing security verification"))
-    return status in (403, 429, 503) or (marker and len(html) < 60000)
+    return marker and len(html) < 60000
 
 
 def fetch_static(url: str, delay: float = 1.5, timeout: int = 30, retries: int = 2) -> Page:
@@ -138,6 +142,10 @@ def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45, wait_selecto
         html = page.content()
         status = resp.status if resp else 0
         final = page.url
+        # Cloudflare menjawab navigasi awal dengan 403 walau challenge-nya lolos dan halaman asli
+        # sudah tampil. Kalau HTML akhir bukan halaman challenge, status awal itu diabaikan.
+        if status in (403, 429, 503) and not _challenge_html(html):
+            status = 200
     except Exception as e:
         raise FetchError(f"{urlparse(url).netloc}: render gagal: {e}") from e
     finally:
