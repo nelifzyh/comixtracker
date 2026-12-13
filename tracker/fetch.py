@@ -92,7 +92,7 @@ def _close_browser() -> None:
     _browser = _pw = None
 
 
-def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45) -> Page:
+def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45, wait_selector: str | None = None) -> Page:
     """Buka halaman seperti browser biasa (tanpa login) dan ambil HTML setelah JS jalan."""
     global _pw, _browser
     try:
@@ -116,6 +116,11 @@ def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45) -> Page:
             page.wait_for_load_state("networkidle", timeout=15000)
         except Exception:
             pass
+        if wait_selector:  # tunggu sampai daftar chapter benar-benar muncul (dimuat via JS)
+            try:
+                page.wait_for_selector(wait_selector, timeout=25000)
+            except Exception:
+                pass
         for _ in range(6):  # scroll supaya gambar lazy-load muncul
             page.mouse.wheel(0, 4000)
             page.wait_for_timeout(400)
@@ -134,5 +139,7 @@ def fetch_rendered(url: str, delay: float = 1.5, timeout: int = 45) -> Page:
     return Page(html, status, final)
 
 
-def fetch(url: str, render: bool = False, delay: float = 1.5) -> Page:
-    return fetch_rendered(url, delay) if render else fetch_static(url, delay)
+def fetch(url: str, render: bool = False, delay: float = 1.5, wait_selector: str | None = None) -> Page:
+    if render:
+        return fetch_rendered(url, delay, wait_selector=wait_selector)
+    return fetch_static(url, delay)

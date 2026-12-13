@@ -27,22 +27,26 @@ def _skip(url: str) -> bool:
     return bool(SKIP_IMG.search(tail))
 
 
-def count_images(html: str) -> int:
-    """Hitung gambar halaman komik: dari <img> dan dari URL gambar di dalam <script>
+def find_images(html: str) -> list[str]:
+    """Daftar gambar halaman komik: dari <img> dan dari URL gambar di dalam <script>
     (banyak tema membaca daftar gambar dari JSON di script)."""
     soup = BeautifulSoup(html, "html.parser")
-    urls: set[str] = set()
+    urls: dict[str, None] = {}
     for img in soup.find_all("img"):
         for attr in ("src", "data-src", "data-lazy-src", "data-original", "data-cfsrc"):
             v = img.get(attr)
             if v and IMG_EXT.search(v) and not _skip(v):
-                urls.add(v.split("?")[0])
+                urls[v.split("?")[0]] = None
     for s in soup.find_all("script"):
         txt = (s.string or s.get_text() or "").replace("\\/", "/")
         for m in SCRIPT_IMG.finditer(txt):
             if not _skip(m.group(0)):
-                urls.add(m.group(0).split("?")[0])
-    return len(urls)
+                urls[m.group(0).split("?")[0]] = None
+    return list(urls)
+
+
+def count_images(html: str) -> int:
+    return len(find_images(html))
 
 
 def visible_text(html: str) -> str:
@@ -53,17 +57,20 @@ def visible_text(html: str) -> str:
 
 
 def _judge(page: Page, orig_url: str, min_images: int) -> Verdict:
-    n = count_images(page.html)
+    imgs = find_images(page.html)
+    n = len(imgs)
+    sample = tuple(imgs[:4])
+    hint_m = PAYWALL_RE.search(visible_text(page.html))
+    hint = hint_m.group(0) if hint_m else ""
     if n >= min_images:
-        return Verdict("ok", n, f"{n} gambar terdeteksi")
+        return Verdict("ok", n, f"{n} gambar terdeteksi", sample, hint)
     if LOGIN_PATH_RE.search(urlparse(page.final_url).path) and not LOGIN_PATH_RE.search(
         urlparse(orig_url).path
     ):
-        return Verdict("locked", n, "di-redirect ke halaman login")
-    m = PAYWALL_RE.search(visible_text(page.html))
-    if m:
-        return Verdict("locked", n, f"teks paywall: '{m.group(0)}'")
-    return Verdict("inconclusive", n, f"hanya {n} gambar terdeteksi")
+        return Verdict("locked", n, "di-redirect ke halaman login", sample, hint)
+    if hint:
+        return Verdict("locked", n, f"teks paywall: '{hint}'", sample, hint)
+    return Verdict("inconclusive", n, f"hanya {n} gambar terdeteksi", sample, hint)
 
 
 def verify_chapter(

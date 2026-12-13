@@ -22,7 +22,7 @@ def get_chapters(item: dict, settings: dict) -> list[Chapter]:
     last_err: Exception | None = None
     for url in [cfg["url"], *cfg["mirrors"]]:
         try:
-            page = fetch(url, render=cfg["render_list"], delay=settings["request_delay"])
+            page = fetch(url, render=cfg["render_list"], delay=settings["request_delay"], wait_selector=cfg.get("wait_for"))
             chapters = ADAPTERS[cfg["adapter"]](page.html, page.final_url or url, url)
             if not chapters:
                 raise ValueError(

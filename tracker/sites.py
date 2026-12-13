@@ -8,7 +8,7 @@ PRESETS = {
     "thunderscans": {"adapter": "wp_reader", "render_list": False, "render_verify": True, "verify": True},
     "kaynscans": {"adapter": "kayn", "render_list": False, "render_verify": True, "verify": True},
     # Semua chapter Comix gratis -> tidak perlu verifikasi gambar. Halamannya butuh JavaScript.
-    "comix": {"adapter": "generic", "render_list": True, "render_verify": True, "verify": False},
+    "comix": {"adapter": "generic", "render_list": True, "render_verify": True, "verify": False, "wait_for": "a.mchap-row__primary, a[href*='-chapter-']"},
     "qimanga": {"adapter": "qimanga", "render_list": False, "render_verify": True, "verify": True},
     "generic": {"adapter": "generic", "render_list": False, "render_verify": True, "verify": True},
 }
@@ -30,7 +30,7 @@ def resolve(item: dict) -> dict:
     if site not in PRESETS:
         raise ValueError(f"site '{site}' tidak dikenal. Pilihan: {', '.join(PRESETS)}")
     cfg = dict(PRESETS[site])
-    for k in ("adapter", "render_list", "render_verify", "verify"):
+    for k in ("adapter", "render_list", "render_verify", "verify", "wait_for"):
         if k in item:
             cfg[k] = item[k]
     cfg["name"] = item.get("name") or site
