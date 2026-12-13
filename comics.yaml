@@ -36,7 +36,8 @@ comics:
       mirrors: [https://v1.ikiru.wtf/series/warkop-ghoib]
     watch:
       - {site: madarascans, url: "https://madarascans.net/series/yokai-come-to-the-countryside-cafe/"}
-      - {site: comix, url: "https://comix.li/title/w5xg9-spirits-are-visiting-my-countryside-cafe"}
+      - {site: qimanga, url: "https://qimanga.com/series/yokai-come-to-the-countryside-cafe"}
+      - {site: thunderscans, url: "https://en-thunderscans.com/comics/yokai-come-to-the-countryside-cafe/"}
 
   - title: Bertani bersama slime
     current:
@@ -46,7 +47,6 @@ comics:
     watch:
       - {site: madarascans, url: "https://madarascans.net/series/the-weakest-awakened-rises-through-slime-synthesis/"}
       - {site: thunderscans, url: "https://en-thunderscans.com/comics/the-weakest-awakened-rises-through-slime-synthesis/"}
-      - {site: comix, url: "https://comix.li/title/e8nje-all-round-farmer-with-slime-synthesis"}
 
   - title: Dr Shin Seonhan Who Sees The Future
     current:
@@ -55,7 +55,7 @@ comics:
       mirrors: [https://v1.ikiru.wtf/series/dr-shin-seon-han-dokter-yang-bisa-melihat-masa-depan]
     watch:
       - {site: kaynscans, url: "https://kaynscans.com/series/comic/dr-shin-seonhan-who-sees-the-future"}
-      - {site: comix, url: "https://comix.li/title/z16lm-dr-shin-seonhan-who-sees-the-future"}
+      - {site: thunderscans, url: "https://en-thunderscans.com/comics/dr-shin-seonhan-the-doctor-who-sees-the-future/"}
 
   - title: Warrior Grandpa
     current:
@@ -63,5 +63,5 @@ comics:
       url: https://v2.ikiru.wtf/series/warrior-grandpa-and-supreme-granddaughter
       mirrors: [https://v1.ikiru.wtf/series/warrior-grandpa-and-supreme-granddaughter]
     watch:
-      - {site: comix, url: "https://comix.li/title/ev88-warrior-grandpa-and-grandmaster-daughter"}
       - {site: qimanga, url: "https://qimanga.com/series/warrior-grandpa-and-supreme-granddaughter"}
+      - {site: thunderscans, url: "https://en-thunderscans.com/comics/warrior-grandpa-and-grandmaster-daughter/"}
