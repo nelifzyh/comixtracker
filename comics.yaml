@@ -1,0 +1,67 @@
+# ============================================================
+#  DAFTAR KOMIK YANG DIPANTAU
+# ============================================================
+# current  = situs tempat kamu baca sekarang (patokan).
+#            - otomatis : {site: ikiru, url: <halaman series>}  -> chapter terbaru dibaca dari situs
+#            - manual   : {chapter: 55}                         -> isi angka sendiri
+#            - chapter: null  -> komik ini DILEWATI sampai diisi
+# watch    = situs-situs yang dipantau. Notif dikirim kalau ada chapter GRATIS
+#            (bisa dibuka tanpa login/bayar) yang nomornya di atas "current".
+#   site   : ikiru | madarascans | thunderscans | kaynscans | qimanga | comix | generic
+#   mirrors: (opsional) URL cadangan kalau domain utama pindah/mati
+#   offset : (opsional) kalau nomor chapter di situs ini beda dengan situs patokan.
+#            Contoh: situs ini "Chapter 10" = "Chapter 11" di situs patokan -> offset: 1
+#   name   : (opsional) nama tampilan di notifikasi
+#   verify : (opsional) false = tidak cek isi halaman chapter
+
+settings:
+  min_images: 3              # minimal jumlah gambar agar chapter dianggap terbuka
+  notify_unverified: true    # true = tetap kirim notif (dengan tanda ⚠️) kalau gambar tidak bisa dipastikan
+  alert_after_failures: 3    # kirim peringatan Telegram kalau sebuah situs gagal N kali berturut-turut
+  request_delay: 1.5         # jeda antar request (detik), biar sopan ke server
+
+comics:
+  # - title: Hokiku Gacor
+  #   current:
+  #     site: ikiru
+  #     url: https://v2.ikiru.wtf/series/hokiku-gacor
+  #     mirrors: [https://v1.ikiru.wtf/series/hokiku-gacor]
+  #   watch: []   # TODO: isi situs pantauan, contoh:
+  #   #  - {site: kaynscans, url: "https://kaynscans.com/series/comic/..."}
+
+  - title: Warkop Goib
+    current:
+      site: ikiru
+      url: https://v2.ikiru.wtf/series/warkop-ghoib
+      mirrors: [https://v1.ikiru.wtf/series/warkop-ghoib]
+    watch:
+      - {site: madarascans, url: "https://madarascans.net/series/yokai-come-to-the-countryside-cafe/"}
+      - {site: comix, url: "https://comix.li/title/w5xg9-spirits-are-visiting-my-countryside-cafe"}
+
+  - title: Bertani bersama slime
+    current:
+      site: ikiru
+      url: https://v2.ikiru.wtf/series/bertani-bersama-slime
+      mirrors: [https://v1.ikiru.wtf/series/bertani-bersama-slime]
+    watch:
+      - {site: madarascans, url: "https://madarascans.net/series/the-weakest-awakened-rises-through-slime-synthesis/"}
+      - {site: thunderscans, url: "https://en-thunderscans.com/comics/the-weakest-awakened-rises-through-slime-synthesis/"}
+      - {site: comix, url: "https://comix.li/title/e8nje-all-round-farmer-with-slime-synthesis"}
+
+  - title: Dr Shin Seonhan Who Sees The Future
+    current:
+      site: ikiru
+      url: https://v2.ikiru.wtf/series/dr-shin-seon-han-dokter-yang-bisa-melihat-masa-depan
+      mirrors: [https://v1.ikiru.wtf/series/dr-shin-seon-han-dokter-yang-bisa-melihat-masa-depan]
+    watch:
+      - {site: kaynscans, url: "https://kaynscans.com/series/comic/dr-shin-seonhan-who-sees-the-future"}
+      - {site: comix, url: "https://comix.li/title/z16lm-dr-shin-seonhan-who-sees-the-future"}
+
+  - title: Warrior Grandpa
+    current:
+      site: ikiru
+      url: https://v2.ikiru.wtf/series/warrior-grandpa-and-supreme-granddaughter
+      mirrors: [https://v1.ikiru.wtf/series/warrior-grandpa-and-supreme-granddaughter]
+    watch:
+      - {site: comix, url: "https://comix.li/title/ev88-warrior-grandpa-and-grandmaster-daughter"}
+      - {site: qimanga, url: "https://qimanga.com/series/warrior-grandpa-and-supreme-granddaughter"}

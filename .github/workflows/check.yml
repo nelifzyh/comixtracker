@@ -1,0 +1,60 @@
+name: Check comics
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # tiap jam, menit ke-17 (hindari menit :00 yang ramai)
+  workflow_dispatch:           # bisa dijalankan manual dari tab Actions
+
+permissions:
+  contents: write              # untuk commit state.json
+  actions: write               # untuk menjaga jadwal tetap aktif
+
+concurrency:
+  group: check-comics
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Cache browser Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
+      - run: python -m playwright install --with-deps chromium
+
+      - name: Cek chapter
+        run: python -m tracker.main
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Simpan state
+        run: |
+          git config user.name "comic-tracker-bot"
+          git config user.email "comic-tracker-bot@users.noreply.github.com"
+          if ! git diff --quiet -- state.json; then
+            git add state.json
+            git commit -m "chore: update state [skip ci]"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Jaga jadwal tetap aktif
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable check.yml
