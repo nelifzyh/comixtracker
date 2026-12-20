@@ -37,10 +37,11 @@ jobs:
       - run: python -m playwright install --with-deps chromium
 
       - name: Cek chapter
-        run: python -m tracker.main
+        run: python -m tracker.main --db "$DATABASE_URL"
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Simpan state
         run: |

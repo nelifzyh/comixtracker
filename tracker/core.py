@@ -58,7 +58,7 @@ def _failure(state: dict, key: str, err: Exception, settings: dict, notify) -> N
         notify(f"⚠️ <b>Pemantauan bermasalah</b>\n{esc(key)}\nGagal {n}x berturut-turut: {esc(err)}")
 
 
-def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | None = None) -> list[str]:
+def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | None = None, notify_event=None) -> list[str]:
     settings = {**DEFAULTS, **(config.get("settings") or {})}
     sent: list[str] = []
 
@@ -145,7 +145,10 @@ def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | No
                     f"{esc(cand.url)}\n"
                     f"(kamu di chapter {fmt_number(current)} — {esc(cur_name)}){warn}"
                 )
-                if send(msg) and not dry_run:
+                delivered = send(msg)
+                if delivered and notify_event and not dry_run:
+                    notify_event(title, msg)
+                if delivered and not dry_run:
                     state["notified"][key] = cand.number
                 break
     return sent

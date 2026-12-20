@@ -31,6 +31,68 @@ Tes lokal: `pip install -r requirements.txt && playwright install chromium`, lal
 `python -m tracker.main --dry-run` (tidak kirim notif, tidak simpan state),
 `python -m tracker.main --test-telegram` (kirim pesan tes; butuh env token & chat id).
 
+## Mode dinamis (multi-user)
+
+Mode lama memakai satu `comics.yaml` dan satu `TELEGRAM_CHAT_ID`. Untuk katalog yang
+bisa ditambah dan subscription per user, tersedia SQLite lokal atau PostgreSQL hosted
+melalui `DATABASE_URL` + API Flask. PostgreSQL disarankan untuk GitHub Actions karena
+file runner GitHub tidak permanen.
+
+```bash
+python -m tracker.main --db comic-tracker.sqlite3
+python -m tracker.web
+```
+
+Untuk GitHub Actions, simpan connection string PostgreSQL sebagai repository secret
+`DATABASE_URL`. Workflow akan memakai database itu secara otomatis. Setiap workflow
+run akan melakukan upsert judul dari YAML ke SQL; judul baru yang ditambahkan melalui
+API tidak dihapus.
+
+Endpoint yang tersedia:
+
+- `GET /api/comics` — daftar judul yang aktif.
+- `POST /api/comics` — tambah judul baru dengan JSON `{title, current, watch}`.
+- `POST /api/subscriptions` — subscribe user dengan JSON `{chat_id, comic_id, display_name}`.
+- `GET /health` — health check.
+- `POST /telegram/webhook` — menerima pesan dari Telegram.
+
+## Alur bot Telegram
+
+Ada dua pilihan. Jika tidak ingin hosting, workflow `Telegram bot` memakai polling
+GitHub Actions setiap 5 menit. Pesan user disimpan Telegram lalu diambil oleh workflow,
+sehingga respons bisa terlambat sekitar 0–5 menit:
+
+```text
+chat user → Telegram menyimpan pesan → GitHub Actions memprosesnya
+```
+
+Jangan aktifkan webhook jika memakai mode polling. Versi webhook lebih cepat, tetapi
+membutuhkan hosting yang punya URL HTTPS publik:
+
+```bash
+python -m tracker.bot --set-webhook https://domain-kamu.example
+```
+
+User cukup mengirim `/start`, memilih nomor komik satu per satu, lalu mengetik
+`selesai`. Untuk menambah judul, user mengetik `/add`, kemudian bot meminta judul,
+link current Ikiru, site pantauan, dan link series pantauan. State percakapan disimpan
+di database, sehingga tidak hilang ketika GitHub Actions selesai.
+
+Contoh data judul:
+
+```json
+{
+  "title": "Judul Baru",
+  "current": {"chapter": 10},
+  "watch": [{"site": "generic", "url": "https://contoh.test/series/judul"}]
+}
+```
+
+Saat dijalankan dengan `--db`, notifikasi chapter dikirim ke semua `chat_id` yang
+subscribe pada judul tersebut. `COMIC_DB_PATH` dapat dipakai oleh API untuk memilih
+SQLite, sedangkan `DATABASE_URL` dipakai untuk PostgreSQL. Untuk produksi publik,
+endpoint tambah/subscribe juga perlu diberi autentikasi.
+
 ## comics.yaml
 
 Lihat komentar di dalam file. Ringkasnya:
