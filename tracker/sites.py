@@ -12,6 +12,8 @@ PRESETS = {
     # Vortex memakai halaman yang dirender JavaScript dan dapat menampilkan challenge Cloudflare.
     # Playwright hanya memberi kesempatan challenge ringan selesai; tidak membypass CAPTCHA/anti-bot.
     "vortexscans": {"adapter": "vortex", "render_list": True, "render_verify": True, "verify": True, "wait_for": "a[href*='/chapter-']"},
+    # Valir juga diproses sebagai halaman JavaScript; parser generic mengambil link chapter-nya.
+    "valirscans": {"adapter": "generic", "render_list": True, "render_verify": True, "verify": True},
     "qimanga": {"adapter": "qimanga", "render_list": False, "render_verify": True, "verify": True},
     "generic": {"adapter": "generic", "render_list": False, "render_verify": True, "verify": True},
 }
