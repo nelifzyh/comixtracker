@@ -11,7 +11,7 @@ PRESETS = {
     "comix": {"adapter": "generic", "render_list": True, "render_verify": True, "verify": False, "wait_for": "a.mchap-row__primary, a[href*='-chapter-']"},
     # Vortex memakai halaman yang dirender JavaScript dan dapat menampilkan challenge Cloudflare.
     # Playwright hanya memberi kesempatan challenge ringan selesai; tidak membypass CAPTCHA/anti-bot.
-    "vortexscans": {"adapter": "generic", "render_list": True, "render_verify": True, "verify": True, "wait_for": "a[href*='/chapter-']"},
+    "vortexscans": {"adapter": "vortex", "render_list": True, "render_verify": True, "verify": True, "wait_for": "a[href*='/chapter-']"},
     "qimanga": {"adapter": "qimanga", "render_list": False, "render_verify": True, "verify": True},
     "generic": {"adapter": "generic", "render_list": False, "render_verify": True, "verify": True},
 }

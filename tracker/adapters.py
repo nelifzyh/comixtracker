@@ -142,10 +142,36 @@ def generic(html: str, base: str, series_url: str = "") -> list[Chapter]:
     return dedupe(out)
 
 
+# --- Vortex Scans ------------------------------------------------------------
+def vortex(html: str, base: str, series_url: str = "") -> list[Chapter]:
+    """Parse Vortex chapter links.
+
+    Vortex adds UI/status markers to the newest chapter card which can make the
+    generic ancestor-based lock heuristic report a false positive. Access is
+    still checked later by verify_chapter, so chapter links are treated as
+    candidates here and the page verifier remains the source of truth.
+    """
+    soup = _soup(html)
+    slug = urlparse(series_url).path.rstrip("/").split("/")[-1] if series_url else ""
+    out = []
+    for a in soup.find_all("a", href=True):
+        href = _real_href(a)
+        if not href or "/chapter-" not in href:
+            continue
+        if slug and slug not in href:
+            continue
+        m = HREF_RE.search(href)
+        if not m:
+            continue
+        out.append(Chapter(float(m.group(1)), urljoin(base, href), False))
+    return dedupe(out)
+
+
 ADAPTERS = {
     "ikiru": ikiru,
     "wp_reader": wp_reader,
     "kayn": kayn,
     "qimanga": qimanga,
     "generic": generic,
+    "vortex": vortex,
 }

@@ -1,6 +1,6 @@
 """Fixture di sini SINTETIS: dibuat dari pola yang teramati di situs asli (tanpa HTML mentah).
 Selector sebenarnya divalidasi lewat workflow 'Probe sites'."""
-from tracker.adapters import generic, ikiru, kayn, wp_reader
+from tracker.adapters import generic, ikiru, kayn, vortex, wp_reader
 from tracker.util import latest_free
 
 WP = """
@@ -64,6 +64,25 @@ def test_generic_uses_slug_and_text():
     <a href="/title/zzz-other/1-chapter-900">Ch. 900</a>"""
     chs = generic(html, "https://comix.li", "https://comix.li/title/ab1-cafe")
     assert [c.number for c in chs] == [5.0, 4.0]
+
+
+def test_vortex_does_not_treat_newest_card_marker_as_locked():
+    html = """
+    <div class="chapter-card locked-ui-marker">
+      <a href="/series/supernatural-creatures-visit-my-rural-coffee-shop/chapter-12">
+        Chapter 12 <span>New</span>
+      </a>
+    </div>
+    <a href="/series/supernatural-creatures-visit-my-rural-coffee-shop/chapter-11">Chapter 11</a>
+    """
+    chs = vortex(
+        html,
+        "https://vortexscans.org",
+        "https://vortexscans.org/series/supernatural-creatures-visit-my-rural-coffee-shop",
+    )
+    by = {c.number: c for c in chs}
+    assert [c.number for c in chs] == [12.0, 11.0]
+    assert not by[12].locked and not by[11].locked
 
 
 QI = """
