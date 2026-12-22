@@ -7,7 +7,7 @@
 #            - chapter: null  -> komik ini DILEWATI sampai diisi
 # watch    = situs-situs yang dipantau. Notif dikirim kalau ada chapter GRATIS
 #            (bisa dibuka tanpa login/bayar) yang nomornya di atas "current".
-#   site   : ikiru | madarascans | thunderscans | kaynscans | qimanga | comix | generic
+#   site   : ikiru | madarascans | thunderscans | kaynscans | qimanga | comix | vortexscans | generic
 #   mirrors: (opsional) URL cadangan kalau domain utama pindah/mati
 #   offset : (opsional) kalau nomor chapter di situs ini beda dengan situs patokan.
 #            Contoh: situs ini "Chapter 10" = "Chapter 11" di situs patokan -> offset: 1
@@ -38,6 +38,8 @@ comics:
       - {site: madarascans, url: "https://madarascans.net/series/yokai-come-to-the-countryside-cafe/"}
       - {site: qimanga, url: "https://qimanga.com/series/yokai-come-to-the-countryside-cafe"}
       - {site: thunderscans, url: "https://en-thunderscans.com/comics/yokai-come-to-the-countryside-cafe/"}
+      - {site: comix, url: "https://comix.li/title/w5xg9-spirits-are-visiting-my-countryside-cafe"}
+      - {site: vortexscans, url: "https://vortexscans.org/series/supernatural-creatures-visit-my-rural-coffee-shop"}
 
   - title: Bertani bersama slime
     current:
@@ -47,6 +49,7 @@ comics:
     watch:
       - {site: madarascans, url: "https://madarascans.net/series/the-weakest-awakened-rises-through-slime-synthesis/"}
       - {site: thunderscans, url: "https://en-thunderscans.com/comics/the-weakest-awakened-rises-through-slime-synthesis/"}
+      - {site: qimanga, url: "https://qimanga.com/series/the-weakest-awakened-rises-through-slime-synthesis"}
 
   - title: Dr Shin Seonhan Who Sees The Future
     current:
