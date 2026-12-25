@@ -51,6 +51,7 @@ comics:
       - {site: qimanga, url: "https://qimanga.com/series/the-weakest-awakened-rises-through-slime-synthesis"}
       - {site: vortexscans, url: "https://vortexscans.org/series/the-ultimate-farmer-with-slime-fusion"}
       - {site: valirscans, url: "https://valirscans.org/series/comic/all-round-farmer-with-slime-synthesis"}
+      - {site: generic, url: "https://luacomic.org/series/all-round-farmer-with-slime-synthesis"}
 
   - title: Dr Shin Seonhan Who Sees The Future
     current:
