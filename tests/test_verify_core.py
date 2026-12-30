@@ -56,15 +56,12 @@ def test_verify_locked_skips_and_falls_back_to_lower(monkeypatch):
     assert len(sent) == 1 and "131" in sent[0] and st["notified"]["T||kaynscans"] == 131
 
 
-def test_inconclusive_policy(monkeypatch):
+def test_inconclusive_is_not_notified(monkeypatch):
     _patch(monkeypatch, [Chapter(131, "u131", False)], Verdict("inconclusive", 0, "?"))
     cfg = _cfg(W)
     st = {"notified": {}, "failures": {}}
-    sent = core.run(cfg, st, lambda m: None)
-    assert len(sent) == 1 and "Belum terverifikasi" in sent[0]
-    cfg["settings"]["notify_unverified"] = False
-    st = {"notified": {}, "failures": {}}
     assert core.run(cfg, st, lambda m: None) == []
+    assert st["notified"] == {}
 
 
 def test_null_current_is_skipped_and_dry_run_keeps_state(monkeypatch):

@@ -132,11 +132,13 @@ def run(config: dict, state: dict, notify, dry_run: bool = False, only: str | No
                         delay=settings["request_delay"],
                     )
                     print(f"    cek chapter {fmt_number(cand.number)}: {v.status} ({v.reason})")
-                    if v.status == "locked":
+                    # Only a positively verified chapter may trigger Telegram.
+                    # An inconclusive result commonly means the chapter is still
+                    # locked or the reader images were not accessible, so retry
+                    # it on the next run instead of sending a speculative alert.
+                    if v.status != "ok":
                         continue
-                    if v.status == "inconclusive" and not settings["notify_unverified"]:
-                        continue
-                    warn = "\n⚠️ <i>Belum terverifikasi: gambar tidak terdeteksi, mungkin terkunci.</i>" if v.status == "inconclusive" else ""
+                    warn = ""
                 else:
                     warn = ""
                 msg = (
