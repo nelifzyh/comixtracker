@@ -1,9 +1,13 @@
 {
   "failures": {
     "Bertani bersama slime||generic": 1,
-    "Bertani bersama slime||valirscans": 1,
+    "Bertani bersama slime||thunderscans": 1,
+    "Bertani bersama slime||valirscans": 2,
     "Dr Shin Seonhan Who Sees The Future||comix": 1,
-    "Warkop Goib||comix": 3
+    "Dr Shin Seonhan Who Sees The Future||thunderscans": 1,
+    "Warkop Goib||comix": 3,
+    "Warkop Goib||thunderscans": 1,
+    "Warrior Grandpa||thunderscans": 1
   },
   "notified": {
     "Bertani bersama slime||generic": 26.0,
