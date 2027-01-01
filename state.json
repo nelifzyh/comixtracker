@@ -1,10 +1,12 @@
 {
   "failures": {
     "Bertani bersama slime||generic": 1,
-    "Bertani bersama slime||madarascans": 13,
+    "Bertani bersama slime||madarascans": 14,
+    "Bertani bersama slime||vortexscans": 1,
     "Dr Shin Seonhan Who Sees The Future||comix": 1,
     "Warkop Goib||comix": 3,
-    "Warkop Goib||madarascans": 13
+    "Warkop Goib||madarascans": 14,
+    "Warkop Goib||vortexscans": 1
   },
   "notified": {
     "Bertani bersama slime||generic": 26.0,
